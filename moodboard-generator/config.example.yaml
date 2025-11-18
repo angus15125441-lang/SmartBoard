@@ -1,0 +1,52 @@
+# Automotive Moodboard Generator - 示例配置文件
+# 复制此文件为 config.yaml 并根据需要修改
+
+project:
+  name: "Automotive Design Moodboard"
+  client: "ABC Motors"
+  date: "2024-Q4"
+  description: "汽车设计灵感收集"
+
+scan:
+  input_dir: "images/"
+  recursive: true
+  formats:
+    - jpg
+    - jpeg
+    - png
+    - webp
+  exclude:
+    - "*.tmp"
+    - "._*"
+    - "Thumbs.db"
+    - ".DS_Store"
+
+thumbnails:
+  sizes:
+    small: 200
+    medium: 600
+    large: 1200
+  quality: 85
+  format: "jpg"
+  use_cache: true
+
+output:
+  dir: "moodboard/"
+  template: "automotive"
+  theme: "dark"
+
+features:
+  search: true
+  filter: true
+  lightbox: true
+  compare: false
+  presentation: false
+  comments: false
+
+ui:
+  grid_columns: 4
+  lazy_load: true
+  hover_effects: true
+  animations: true
+  show_filename: true
+  show_category: true
