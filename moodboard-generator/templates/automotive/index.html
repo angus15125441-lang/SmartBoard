@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ project.description }}">
+    <title>{{ project.name }} - Design Moodboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1 class="project-title">{{ project.name }}</h1>
+                {% if project.client %}
+                <p class="project-client">{{ project.client }}</p>
+                {% endif %}
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <input type="text" id="search" class="search-input" placeholder="搜索图片...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="toolbar">
+                    <button class="tool-btn" id="grid-btn" title="网格视图">
+                        <span>⊞</span>
+                    </button>
+                    <button class="tool-btn" id="settings-btn" title="设置">
+                        <span>⚙</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-content">
+            <button class="filter-btn active" data-category="all">
+                全部 <span class="count">({{ images|length }})</span>
+            </button>
+            {% for category, count in categories.items() %}
+            <button class="filter-btn" data-category="{{ category }}">
+                {{ category }} <span class="count">({{ count }})</span>
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stats-content">
+            <span class="stat-item">
+                <strong>{{ images|length }}</strong> 张图片
+            </span>
+            {% if brands %}
+            <span class="stat-item">
+                <strong>{{ brands|length }}</strong> 个品牌
+            </span>
+            {% endif %}
+            <span class="stat-item" id="filtered-count"></span>
+        </div>
+    </div>
+
+    <!-- Gallery -->
+    <main class="gallery-container">
+        <div class="gallery" id="gallery">
+            {% for image in images %}
+            <div class="gallery-item"
+                 data-category="{{ image.category }}"
+                 data-tags="{{ image.tags|join(',') }}"
+                 data-brand="{{ image.brand or '' }}"
+                 data-filename="{{ image.filename }}">
+
+                <div class="image-wrapper">
+                    <img
+                        class="gallery-image lazy"
+                        data-src="images/thumbnails/medium/{{ image.filename }}"
+                        data-full="images/original/{{ image.filename }}"
+                        alt="{{ image.filename }}"
+                        loading="lazy">
+
+                    <div class="image-overlay">
+                        <div class="overlay-content">
+                            <h3 class="image-title">{{ image.stem }}</h3>
+                            <div class="image-meta">
+                                <span class="meta-item">{{ image.category }}</span>
+                                {% if image.subcategory %}
+                                <span class="meta-item">{{ image.subcategory }}</span>
+                                {% endif %}
+                                {% if image.brand %}
+                                <span class="meta-item brand">{{ image.brand }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="image-info">
+                                <span>{{ image.width }} × {{ image.height }}</span>
+                                <span>{{ image.file_size_mb }} MB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-footer">
+                    {% if ui.show_filename %}
+                    <p class="filename">{{ image.stem }}</p>
+                    {% endif %}
+                    {% if ui.show_category %}
+                    <p class="category-tag">{{ image.category }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state" style="display: none;">
+            <div class="empty-content">
+                <p class="empty-icon">📭</p>
+                <h2>未找到匹配的图片</h2>
+                <p>尝试使用不同的搜索词或筛选条件</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightbox-close">&times;</button>
+        <button class="lightbox-nav lightbox-prev" id="lightbox-prev">&larr;</button>
+        <button class="lightbox-nav lightbox-next" id="lightbox-next">&rarr;</button>
+
+        <div class="lightbox-content">
+            <img class="lightbox-image" id="lightbox-image" src="" alt="">
+        </div>
+
+        <div class="lightbox-info" id="lightbox-info">
+            <h3 class="lightbox-title"></h3>
+            <div class="lightbox-meta">
+                <span class="lightbox-category"></span>
+                <span class="lightbox-size"></span>
+            </div>
+            <div class="lightbox-tags"></div>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settings-panel">
+        <div class="settings-content">
+            <h2>设置</h2>
+
+            <div class="setting-group">
+                <label>网格列数</label>
+                <input type="range" id="grid-columns" min="2" max="8" value="{{ ui.grid_columns }}" step="1">
+                <span id="grid-columns-value">{{ ui.grid_columns }}</span>
+            </div>
+
+            <div class="setting-group">
+                <label>
+                    <input type="checkbox" id="hover-effects" {% if ui.hover_effects %}checked{% endif %}>
+                    悬停效果
+                </label>
+            </div>
+
+            <div class="setting-group">
+                <label>
+                    <input type="checkbox" id="animations" {% if ui.animations %}checked{% endif %}>
+                    动画效果
+                </label>
+            </div>
+
+            <div class="setting-group">
+                <label>
+                    <input type="checkbox" id="show-filename" {% if ui.show_filename %}checked{% endif %}>
+                    显示文件名
+                </label>
+            </div>
+
+            <button class="btn-primary" id="close-settings">关闭</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; {{ project.date }} {{ project.client or project.name }}</p>
+            <p class="footer-note">{{ project.description }}</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/gallery.js"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/lightbox.js"></script>
+
+    <script>
+        // 初始化图片数据（传递给 JS）
+        window.GALLERY_DATA = {
+            images: {{ images|tojson|safe }},
+            categories: {{ categories|tojson|safe }},
+            config: {
+                grid_columns: {{ ui.grid_columns }},
+                hover_effects: {{ ui.hover_effects|tojson|safe }},
+                animations: {{ ui.animations|tojson|safe }},
+                lazy_load: {{ ui.lazy_load|tojson|safe }}
+            }
+        };
+    </script>
+</body>
+</html>
